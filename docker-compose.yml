@@ -1,7 +1,29 @@
 services:
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: dockerfile
     container_name: simple-fastapi
+    environment:
+      DATABASE_URL: postgresql+psycopg://service:local-dev-password@db:5432/service
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "8000:8000"
     restart: unless-stopped
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: service
+      POSTGRES_USER: service
+      POSTGRES_PASSWORD: local-dev-password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U service -d service"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - db_data:/var/lib/postgresql/data
+volumes:
+  db_data:
