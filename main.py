@@ -7,7 +7,11 @@ from sqlalchemy import Column, ForeignKey, Integer, MetaData, String, Table, cre
 
 
 def database_url() -> str:
-    url = os.getenv("DATABASE_URL", "sqlite:///./service.db")
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        if os.getenv("RENDER"):
+            raise RuntimeError("DATABASE_URL is required on Render")
+        url = "sqlite:///./service.db"
     if url.startswith("postgres://"):
         return url.replace("postgres://", "postgresql+psycopg://", 1)
     if url.startswith("postgresql://"):

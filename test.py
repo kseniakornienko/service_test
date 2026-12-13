@@ -8,6 +8,13 @@ import main
 client = TestClient(main.app)
 
 
+def test_render_requires_database_url(monkeypatch):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(RuntimeError, match="DATABASE_URL"):
+        main.database_url()
+
+
 def test_documentation_at_root():
     response = client.get("/")
     assert response.status_code == 200
